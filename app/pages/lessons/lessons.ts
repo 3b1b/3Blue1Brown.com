@@ -1,8 +1,8 @@
 import type { MDXContent } from "mdx/types";
 import { orderBy, sample } from "lodash-es";
-import { getThumbnail } from "~/components/YouTube";
 import { importAssets } from "~/util/import";
 import { parseDate } from "~/util/string";
+import { getThumbnail } from "~/util/youtube";
 
 // frontmatter of lesson import (before any transformation)
 export type RawLessonFrontmatter = {

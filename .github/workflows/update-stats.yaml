@@ -28,6 +28,9 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
+      - name: Run summer of math exposition script
+        run: bun ./.github/get-some.ts
+
       - name: Open pull request with updated stats
         uses: peter-evans/create-pull-request@v8
         with:

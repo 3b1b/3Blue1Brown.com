@@ -6,6 +6,7 @@ import clsx from "clsx";
 import backlightFilter from "~/components/backlight.svg?inline";
 import { useVideo } from "~/components/video";
 import { useClient } from "~/util/hooks";
+import { getThumbnail, getWatch } from "~/util/youtube";
 
 // https://www.npmjs.com/package/youtube-video-element
 // mirrors native <video> element api
@@ -85,11 +86,3 @@ export default function YouTube({
     />
   );
 }
-
-// get video watch url
-export const getWatch = (id: string, time = 0) =>
-  `https://www.youtube.com/watch?v=${id}&t=${time}s`;
-
-// get thumbnail image url
-export const getThumbnail = (id: string) =>
-  `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
