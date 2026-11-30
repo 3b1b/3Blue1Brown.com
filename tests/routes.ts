@@ -42,9 +42,7 @@ const filter =
 const routes = allRoutes
   .filter(filter)
   // always ignore certain routes
-  .filter((path) => !path.endsWith(".xml"))
-  // immediately redirects off-site
-  .filter((path) => path !== "/random-lesson");
+  .filter((path) => !path.endsWith(".xml"));
 
 export default routes;
 

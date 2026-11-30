@@ -1,6 +1,7 @@
 import { writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import { chunk } from "lodash-es";
 
 // node/server script to fetch ranked summer of math exposition video entries
 
@@ -12,7 +13,7 @@ const path = join(
   "some.json",
 );
 
-type Entry = { id: string; year: number; rank: number };
+type Entry = { id: string; title: string; year: number; rank: number };
 
 // youtube id from various youtube url formats
 const getId = (url = "") =>
@@ -41,7 +42,7 @@ const fetchSvelteData = async (url: string) => {
 
 type ArchivePage = {
   pages: number;
-  entries: { url: string | null; rank: number | null }[];
+  entries: { title: string; url: string | null; rank: number | null }[];
 };
 
 // get all ranked video entries from archive
@@ -52,11 +53,26 @@ for (let year = 2021; year <= new Date().getFullYear(); year++) {
     // known shape from some.3b1b.co/archive load function
     const data = (await fetchSvelteData(url)) as ArchivePage;
     pages = data.pages;
-    for (const { url, rank } of data.entries) {
+    for (const { title, url, rank } of data.entries) {
       const id = getId(url ?? "");
-      if (id && rank) entries.push({ id, year, rank });
+      if (id && rank) entries.push({ id, title: title.trim(), year, rank });
     }
   }
 }
 
-writeFileSync(path, JSON.stringify(entries, null, 2) + "\n");
+// youtube has thumbnail at this size for every available video
+const isAvailable = async ({ id }: Entry) =>
+  (
+    await fetch(`https://img.youtube.com/vi/${id}/hqdefault.jpg`, {
+      method: "HEAD",
+    })
+  ).ok;
+
+// remove deleted/private videos
+const available: Entry[] = [];
+for (const batch of chunk(entries, 50)) {
+  const checks = await Promise.all(batch.map(isAvailable));
+  available.push(...batch.filter((_, index) => checks[index]));
+}
+
+writeFileSync(path, JSON.stringify(available, null, 2) + "\n");
