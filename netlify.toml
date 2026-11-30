@@ -89,6 +89,12 @@ from = "/store"
 to = "https://store.dftba.com/collections/3blue1brown"
 status = 301
 
+# nfc chip in plushies, 302 since destination may change
+[[redirects]]
+from = "/plush-easter"
+to = "/random-lesson"
+status = 302
+
 [[redirects]]
 from = "/plushie"
 to = "/store"

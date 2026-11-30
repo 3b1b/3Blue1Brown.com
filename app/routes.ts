@@ -12,7 +12,7 @@ export default [
   route("talent/:id", "pages/talent/Partner.tsx"),
   route("blog/:id", "pages/blog/Post.tsx"),
   route("testbed", "pages/testbed/Testbed.mdx"),
-  route("plush-easter", "pages/plush-easter/PlushEaster.tsx"),
+  route("random-lesson", "pages/random-lesson/RandomLesson.tsx"),
   route("sitemap.xml", "sitemap.xml.ts"),
   route("*", "pages/NotFound.tsx"),
 ];
