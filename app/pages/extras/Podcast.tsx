@@ -1,8 +1,8 @@
 import Card from "~/components/Card";
 import { H2, H3 } from "~/components/Heading";
 import Link from "~/components/Link";
-import { getThumbnail, getWatch } from "~/components/YouTube";
 import { episodes, logo, platforms } from "~/pages/podcast/podcast";
+import { getThumbnail, getWatch } from "~/util/youtube";
 
 // extras page podcast section
 export default function Podcast() {

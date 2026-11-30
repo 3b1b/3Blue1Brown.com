@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpenIcon, PlayIcon, ShuffleIcon } from "@phosphor-icons/react";
+import {
+  ArrowSquareOutIcon,
+  BookOpenIcon,
+  DiceFiveIcon,
+  PlayIcon,
+} from "@phosphor-icons/react";
 import clsx from "clsx";
 import { sample, sum } from "lodash-es";
 import Button from "~/components/Button";
@@ -12,9 +17,9 @@ import Main from "~/components/Main";
 import Meta from "~/components/Meta";
 import PiCreature from "~/components/PiCreature";
 import StrokeType from "~/components/StrokeType";
-import { getWatch } from "~/components/YouTube";
 import some from "~/data/some.json";
 import { lessons } from "~/pages/lessons/lessons";
+import { getThumbnail, getWatch } from "~/util/youtube";
 
 // chance of picking 3b1b lesson vs summer of math exposition entry
 const lessonChance = 0.5;
@@ -63,9 +68,8 @@ const someEntries: Entry[] = [
   ...some.videos.map(({ id, ...entry }) => ({
     ...entry,
     url: getWatch(id),
-    // max res thumbnail not always available for smaller channels
-    // this size always is, but letterboxed to 4:3
-    thumbnail: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+    // max res not always available for smaller channels
+    thumbnail: getThumbnail(id, "hqdefault"),
     video: true,
   })),
   ...some.nonVideos.map((entry) => ({ ...entry, video: false })),
@@ -182,11 +186,13 @@ export default function RandomLesson() {
               <Button to={picked.url} color="theme">
                 <ActionIcon />
                 {action}
+                <ArrowSquareOutIcon />
               </Button>
             ) : (
               <Button color="theme" aria-disabled>
                 <ActionIcon />
                 {action}
+                <ArrowSquareOutIcon />
               </Button>
             )}
             <Button
@@ -198,7 +204,7 @@ export default function RandomLesson() {
               }}
               aria-disabled={!picked}
             >
-              <ShuffleIcon />
+              <DiceFiveIcon />
               Re-roll
             </Button>
           </div>
@@ -231,12 +237,12 @@ export default function RandomLesson() {
                 placeholder
               )}
             </div>
-            <div className="h-lh opacity-50">{shown?.source}</div>
+            <div className="h-lh text-gray">{shown?.source}</div>
             {/* fixed height so varying title lengths don't shift layout */}
             <div className="h-[3lh] text-2xl font-medium sm:text-3xl">
               <div className="line-clamp-3 text-balance">
                 {picked ? (
-                  <Link to={picked.url} arrow={false}>
+                  <Link to={picked.url} arrow={false} className="no-underline">
                     {picked.title}
                   </Link>
                 ) : (

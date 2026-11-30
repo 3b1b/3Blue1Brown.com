@@ -2,6 +2,7 @@ import { writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { chunk } from "lodash-es";
+import { getId, isAvailable } from "~/util/youtube";
 
 // node/server script to fetch ranked summer of math exposition entries
 
@@ -30,12 +31,6 @@ type ArchivePage = {
     rank: number | null;
   }[];
 };
-
-// youtube id from various youtube url formats
-const getId = (url = "") =>
-  url.match(
-    /youtu(?:\.be\/|be\.com\/(?:embed\/|shorts\/|watch\?v=))([\w-]{11})/,
-  )?.[1];
 
 // fetch sveltekit page data and un-flatten devalue format
 // https://github.com/Rich-Harris/devalue
@@ -96,13 +91,7 @@ const videos: Video[] = await filterAsync(
     const id = getId(url ?? "");
     return id ? [{ id, title, year, rank }] : [];
   }),
-  // youtube has thumbnail at this size for every available video
-  async ({ id }) =>
-    (
-      await fetch(`https://img.youtube.com/vi/${id}/hqdefault.jpg`, {
-        method: "HEAD",
-      })
-    ).ok,
+  ({ id }) => isAvailable(id),
 );
 
 const nonVideos: NonVideo[] = await filterAsync(

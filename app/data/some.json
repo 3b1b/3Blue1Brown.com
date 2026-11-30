@@ -12921,13 +12921,6 @@
       "thumbnail": ""
     },
     {
-      "url": "https://alephoneplex.com/2021/08/22/gauss-and-the-regular-heptadecagon/",
-      "title": "Gauss and the Regular Heptadecagon",
-      "year": 2021,
-      "rank": 14,
-      "thumbnail": ""
-    },
-    {
       "url": "https://thelast19digitsofpi.github.io/hardware-explorations/dist/index.html",
       "title": "Arithmetic in Computer Hardware",
       "year": 2021,
@@ -13978,6 +13971,13 @@
       "thumbnail": ""
     },
     {
+      "url": "http://sphereplane.space/a-sphere-and-a-plane",
+      "title": "A Sphere, A Plane, and the Early Solar System",
+      "year": 2022,
+      "rank": 15,
+      "thumbnail": ""
+    },
+    {
       "url": "https://www.alanzucconi.com/?p=8799",
       "title": "The Mathematics of the Kalman Filter",
       "year": 2022,
@@ -14850,13 +14850,6 @@
       "title": "Finding the Equation for the Volume of a Sphere",
       "year": 2023,
       "rank": 70,
-      "thumbnail": ""
-    },
-    {
-      "url": "https://github.com/donno2048/fmath/blob/master/test.ipynb",
-      "title": "Fmath: Fast Float math",
-      "year": 2023,
-      "rank": 72,
       "thumbnail": ""
     },
     {
