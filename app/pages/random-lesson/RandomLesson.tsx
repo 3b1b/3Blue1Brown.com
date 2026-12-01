@@ -17,6 +17,7 @@ import Main from "~/components/Main";
 import Meta from "~/components/Meta";
 import PiCreature from "~/components/PiCreature";
 import StrokeType from "~/components/StrokeType";
+import site from "~/data/site.json";
 import some from "~/data/some.json";
 import { lessons } from "~/pages/lessons/lessons";
 import { getThumbnail, getWatch } from "~/util/youtube";
@@ -27,11 +28,16 @@ const lessonChance = 0.5;
 // how much to favor higher peer-review ranks
 const someWeight = (rank: number) => Math.sqrt(1 / rank);
 
+// wheel animation shown while spinning (~5s long)
+const spinVideo = `${site.gcp.bucket}/misc/PiWheelOfFortuneSmall-v01MZ.mp4`;
+
 // title spin animation, in ms
+// no titles while pi creature winds up at start of spin video
+const spinWindup = 600;
 // starting time between titles
 const spinStart = 50;
-// how long to stay at full speed
-const spinFast = 1000;
+// how long to stay at full speed, after windup
+const spinFast = 2100;
 // stop once time between titles reaches this
 const spinEnd = 500;
 // time between titles multiplier, per title, once slowing down
@@ -118,12 +124,13 @@ export default function RandomLesson() {
 
     // flash through titles at full speed, then slow down
     // swapping text in place isn't "motion", so no reduced-motion check
-    let time = 0;
+    schedule(() => setShown(undefined), 0);
+    let time = spinWindup;
     for (let delay = spinStart; delay < spinEnd;) {
       const entry = pickEntry();
       schedule(() => setShown(entry), time);
       time += delay;
-      if (time > spinFast) delay *= spinSlowdown;
+      if (time > spinWindup + spinFast) delay *= spinSlowdown;
     }
 
     // land on pick
@@ -149,16 +156,15 @@ export default function RandomLesson() {
       {picked ? (
         <PiCreature emotion="hooray" />
       ) : (
-        <div className="flex gap-4">
-          {[0, 1, 2].map((index) => (
-            <div
-              key={index}
-              className="size-4 animate-pulse rounded-full bg-current"
-              // stagger
-              style={{ animationDelay: `${index * 0.3}s` }}
-            />
-          ))}
-        </div>
+        <video
+          src={spinVideo}
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden
+          className="size-full rounded-md object-cover"
+        />
       )}
     </div>
   );
