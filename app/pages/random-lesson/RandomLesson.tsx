@@ -91,8 +91,8 @@ const weightedSample = (entries: Entry[]) => {
 
 // user-selectable pools to pick from
 const pools = [
-  { title: "3Blue1Brown", entries: lessonEntries },
-  { title: "Summer of Math Exposition", entries: someEntries },
+  { title: "3b1b", entries: lessonEntries },
+  { title: "SoME", entries: someEntries },
 ];
 
 // spin through titles and land on random entry from selected pool
