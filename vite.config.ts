@@ -12,6 +12,10 @@ import { visit } from "unist-util-visit";
 import { defineConfig } from "vite";
 import svgr from "vite-plugin-svgr";
 import site from "./app/data/site.json";
+import {
+  readNarration,
+  remarkNarration,
+} from "./app/pages/lessons/narration/sentences";
 
 export default defineConfig(() => ({
   // uncomment if cold-start refresh gets annoying
@@ -52,6 +56,9 @@ const textReplacePlugin: Plugin = {
         const [, frontmatter = "", content = ""] =
           source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/) ?? [];
 
+        // recorded audio of lesson, if any
+        const narration = readNarration(path.split("?")[0] ?? "");
+
         // reconstruct source
         source = [
           "---",
@@ -59,6 +66,13 @@ const textReplacePlugin: Plugin = {
           // append extra derived props to frontmatter
           `readable: ${content.trim().length > 500}`,
           `interactive: ${content.includes("<Interactive")}`,
+          ...(narration
+            ? [
+                `narrationMinutes: ${narration.minutes}`,
+                // where audio is played from if mp3 isn't committed next to lesson (see bucket/move-narration.sh)
+                `narrationUrl: "$lesson/narration.mp3?v=${narration.version}"`,
+              ]
+            : []),
           "---",
           searchParams.has("frontmatter-only") ? "" : content,
         ].join("\n");
@@ -103,6 +117,7 @@ const mdxPlugin = mdx({
     remarkMath,
     remarkGfm,
     editMDX,
+    remarkNarration,
   ],
   // https://mdxjs.com/packages/mdx
   providerImportSource: "~/components/Markdownify",

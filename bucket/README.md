@@ -99,3 +99,15 @@ Push changes from local to bucket:
 ```shell
 ./push.sh
 ```
+
+# Move lesson audio to bucket
+
+Recorded lesson audio (`narration.mp3`, see `app/pages/lessons/narration/generate.ts`) gets committed next to its lesson, so it can be checked in a PR. To host it in the bucket instead, like other heavy lesson files:
+
+```shell
+./pull.sh
+./move-narration.sh
+./push.sh
+```
+
+Then commit the removed mp3s (keep the `narration.json` files, the site needs them). The site plays a lesson's audio from the repo if it's there, else from the bucket, so this can be run any time, e.g. after merging newly recorded lessons. To host audio somewhere else, change `narrationUrl` in `vite.config.ts`.

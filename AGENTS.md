@@ -70,6 +70,9 @@ bun run test:e2e some-test.spec     # Specific test
 bun run check:spelling              # Spelling
 bun run check:unused                # Unused code
 bun run check:links                 # Broken links
+
+# Audio narration of lessons (setup in app/pages/lessons/narration/generate.ts)
+bun run narrate linear-algebra      # Record topic or lesson ids, re-run after editing their text
 ```
 
 ## Repo Structure

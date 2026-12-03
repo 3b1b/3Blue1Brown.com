@@ -19,6 +19,10 @@ export type RawLessonFrontmatter = {
   combinedCredits?: Record<string, string[]>;
   readable?: boolean;
   interactive?: boolean;
+  // length of recorded audio of lesson, if any
+  narrationMinutes?: number;
+  // bucket url of recorded audio, used if mp3 isn't committed next to lesson
+  narrationUrl?: string;
 };
 
 // lesson import (before any transformation)
@@ -82,6 +86,16 @@ export const [getPatrons] = importAssets(
       ?.split("\n")
       .map((line) => line.trim())
       .filter(Boolean),
+);
+
+// import lesson recorded audio urls, if committed next to lesson (see narration/generate.ts)
+export const [getNarration] = importAssets(
+  import.meta.glob<{ default: string }>("./20[0-9][0-9]/**/narration.mp3", {
+    eager: true,
+    query: "url",
+  }),
+  "narration",
+  (module) => module.default,
 );
 
 // get lessons ordered by date

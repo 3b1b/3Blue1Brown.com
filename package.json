@@ -16,7 +16,8 @@
     "check:spelling": "bunx cspell '**/*.{ts,tsx,mdx,md}' --dictionary lorem-ipsum  2>&1 | grep '.*fix:'",
     "check:unused": "bunx --bun knip --no-exit-code",
     "check:links": "cd build/client && bunx linkinator './**/*.html' --recurse --clean-urls ; cd ../..",
-    "print": "ROUTE=/lessons playwright test print"
+    "print": "ROUTE=/lessons playwright test print",
+    "narrate": "bun app/pages/lessons/narration/generate.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
