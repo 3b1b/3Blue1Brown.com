@@ -12,7 +12,7 @@ export const partners: [string, ...string[]] = [
   "oklo",
   "exa",
   "aops",
-  "deepinfra"
+  "deepinfra",
 ];
 
 // gallery of partners
