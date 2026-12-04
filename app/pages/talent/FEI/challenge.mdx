@@ -1,73 +1,15 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import Button from "~/components/Button";
-import Collapsible from "~/components/Collapsible";
 
-A lot of pure math problems, often the kind that would arise in a contest math setting, are very relevant to the work we do.
-The first of these problems has a surprising connection to lattice-based cryptography and fully homomorphic encryption.
+At the Field Extension Institute, we use the CKKS scheme for FHE (fully homomorphic encryption) to encrypt vectors of $32768 = 2^{15}$ numbers in such a way that they can be added elementwise, multiplied elementwise, and “rotated” to be cyclically shifted by $k$ slots [so that $(z_0, \dots, z_{32767})$ becomes $(z_k, z_{k+1}, \dots, z_{32767}, z_0, z_1, \dots, z_{k-1})$ after rotation] for any $k$. We can use these basic building blocks to do other, more complicated computations, which we want to do efficiently.
 
-<Collapsible title="A simple query with surprising connections">
+What exactly does “efficiently” mean here? One way we measure the cost of a circuit is in what are called “keyswitches”. Multiplying two encrypted vectors costs one keyswitch, and performing a rotation costs one keyswitch, while addition costs zero keyswitches and multiplying an encrypted vector by a known (unencrypted) vector of fixed values costs zero keyswitches. Another measure of the efficiency of a circuit is the multiplicative depth, which is the largest number of multiplications on any path through the circuit from an input to the output. Sometimes it may be feasible to simultaneously optimize multiplicative depth and number of keyswitches, while other times there may be a tradeoff.
 
-**P1:** Suppose I have a secret list of positive integers: $(v_1, v_2, ..., v_n)$. You can't see my list, but you can ask me dot product questions. Give me any list of numbers $(x_1, x_2, ..., x_n)$ of the same length, and I'll tell you $x_1 \cdot v_1 + x_2 \cdot v_2 + ... + x_n \cdot v_n$. Figure out my secret list using as few questions as possible.
+**(a)** Let’s temporarily work with vectors of length $8$ instead of $32768$. Design a circuit, as efficiently as you can, that, given any input vector, outputs a vector in which every entry is equal to the sum of all the entries of the input vector.
 
-</Collapsible>
+**(b)** Continue working with vectors of length $8$. Design a circuit, as efficiently as you can, that, given any input vector, reverses the order of its entries except the first slot [that is, on an input of $(z_0, z_1, z_2, z_3, z_4, z_5, z_6, z_7)$, it should give $(z_0, z_7, z_6, z_5, z_4, z_3, z_2, z_1)$ as output].
 
-These next problems, assembled by FEI’s Holden Mui, come in pairs. The first problem comes from the contest math world, while the second problem comes from our work.
-
-<Collapsible title="Constructing complex operations from simple primitives">
-
-**P2:** Suppose you have many black-box majority functions on three binary
-inputs. Is it possible to chain them to construct a majority function on 2025 binary inputs? You
-can duplicate inputs and outputs of the black-box function for free.
-(From TST 2018/4)
-
-**P3:** The CKKS fully homomorphic encryption scheme gives a way to encrypt vectors in ${C}^{32{,}768}$ such that anyone can add encrypted vectors elementwise, multiply encrypted vectors elementwise, or "rotate" ciphertexts $\left(z_1, z_2, \ldots, z_{65536}\right) \mapsto\left(z_i, z_{i+1}, \ldots, z_{i-1}\right)$ by any "offset" $i$. Suppose that:
-
-- encrypted addition takes 4 microseconds
-- encrypted multiplication takes 5600 microseconds
-- encrypted rotation takes 6100 microseconds
-
-Find a fast arithmetic circuit that computes the Fourier transform on an encrypted vector, conditioned
-on the multiplicative depth of the circuit being at most three.
-
-</Collapsible>
-
-<Collapsible title="Modular Systems & Zero-Knowledge Proofs">
-
-**P4:** Are there any nontrivial solutions to the system of equations
-
-$$
-\begin{align*}
-a+b+c+d &\equiv 0 \quad(\bmod p) \\
-a^2+b^2+c^2+d^2 &\equiv 0 \quad(\bmod p) \\
-a^3+b^3+c^3+d^3 &\equiv 0 \quad(\bmod p)
-\end{align*}
-$$
-
-for $p=2^{127} - 1$?
-
-**P5:** The programming language circom allows users to prove that they have an assignment to a set of variables satisfying a system of quadratic constraints
-
-$$
-\begin{aligned}
-(\text{lin. comb. of vars}) \times (\text{lin. comb. of vars}) &\equiv (\text{lin. comb. of vars}) \quad (\bmod p) \\
-(\text{lin. comb. of vars}) \times (\text{lin. comb. of vars}) &\equiv (\text{lin. comb. of vars}) \quad (\bmod p) \\
-&\vdots \\
-(\text{lin. comb. of vars}) \times (\text{lin. comb. of vars}) &\equiv (\text{lin. comb. of vars}) \quad (\bmod p) \\
-\end{aligned}
-$$
-
-without revealing the complete assignment of variables[^1].
-Some of the variables are set to be public, Some of the variables are set to be public, and the rest are set to be private
-
-(a) Give a system of quadratic constraints in private variables $x, s_1, s_2, s_3, \ldots$ that has a satisfying solution if and only if $x \in\left\{0,1, \ldots, 2^{64}-1\right\}$.
-
-(b) Give a system of quadratic constraints in private variables $x, s_1, s_2, s_3, \ldots$ that has a satisfying solution if and only if $r \ne 1$.
-
-(c) Give a system of quadratic constraints in one public variable $n \in\left\{2,3, \ldots, 2^{64}-1\right\}$ and private variables $s_1, s_2, s_3, \ldots$ such that finding a satisfying solution to the system of quadratic constraints is equivalent to finding a nontrivial factorization of $n$.
-
-(d) Give a system of quadratic constraints in 64 public variables $\ell_0, \ell_1, \ldots, \ell_{63} \in\left\{0,1, \ldots, 2^{64}-1\right\}$ and private variables $s_1, s_2, s_3, \ldots$ such that finding a satisfying solution to the system of quadratic constraints is equivalent to finding a nontrivial factorization of $\ell_0+2^{64} \ell_1+2^{128} \ell_2+ \cdots+2^{4032} \ell_{63}$.
-
-</Collapsible>
+**(c)** Now let us actually work with vectors of length $32768$. Design a circuit, with as few keyswitches as possible subject to the constraint that the multiplicative depth is at most three, that computes the discrete Fourier transform of the input vector.
 
 If you can solve any of these, we'd love to hear from you.
 
@@ -79,7 +21,3 @@ If you can solve any of these, we'd love to hear from you.
   Submit a solution
   <ArrowUpRightIcon />
 </Button>
-
-[^1]:
-    For those curious, p = 21888242871839275222246405745257275088548364400416034343698204186575808495617 is
-    a 254-bit prime number.
