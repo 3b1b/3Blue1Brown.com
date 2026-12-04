@@ -7,7 +7,6 @@ export const partners: [string, ...string[]] = [
   "janestreet",
   "FEI",
   "doppel",
-  "matx",
   "luminal",
   "beam",
   "oklo",
