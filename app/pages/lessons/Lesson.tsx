@@ -28,11 +28,13 @@ import TableOfContents from "~/components/TableOfContents";
 import YouTube from "~/components/YouTube";
 import team from "~/data/team.json";
 import {
+  getNarration,
   getNext,
   getPatrons,
   getPrevious,
   transformLesson,
 } from "~/pages/lessons/lessons";
+import Narration from "~/pages/lessons/narration/Narration";
 import { getTopic } from "~/pages/lessons/topics";
 import NotFound from "~/pages/NotFound";
 import { importAssetsAsync } from "~/util/import";
@@ -68,11 +70,16 @@ export default function Lesson({ params: { id } }: Route.ComponentProps) {
       source = "",
       chapter = -1,
       image = "",
+      narrationMinutes = 0,
+      narrationUrl = "",
     },
   } = lesson;
 
   // load patrons
   const patrons = getPatrons(id) ?? [];
+
+  // load recorded audio, from repo or else bucket
+  const narration = getNarration(id) ?? narrationUrl;
 
   // load topic
   const topic = getTopic(id);
@@ -155,6 +162,13 @@ export default function Lesson({ params: { id } }: Route.ComponentProps) {
             {/* details */}
             <div className="flex flex-col items-start justify-start gap-8">
               {description && <p className="text-lg">{description}</p>}
+              {narration && narrationMinutes > 0 && (
+                <Narration
+                  key={id}
+                  src={narration}
+                  minutes={narrationMinutes}
+                />
+              )}
               <div className="flex flex-col flex-wrap gap-x-8 gap-y-4 text-lg *:flex *:items-center *:gap-2 **:text-gray max-md:flex-row">
                 {/* date */}
                 {date && (
