@@ -24,8 +24,6 @@ const statistics = response.data.items?.[0]?.statistics;
 // keep relevant fields
 const stats = {
   subscribers: Number(statistics?.subscriberCount) || 0,
-  views: Number(statistics?.viewCount) || 0,
-  videos: Number(statistics?.videoCount) || 0,
 };
 
 // save data in appropriate place

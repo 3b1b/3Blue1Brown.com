@@ -6,7 +6,6 @@ import Main from "~/components/Main";
 import Meta from "~/components/Meta";
 import { getLesson } from "~/pages/lessons/lessons";
 import Follow from "./Follow";
-import Hero from "./Hero";
 import { useEgg } from "./hooks";
 import Lessons, { lessonAtom } from "./Lessons";
 import Patreon from "./Patreon";
@@ -34,12 +33,11 @@ export default function Home() {
       </Header>
 
       <Main>
-        <Hero />
+        <Follow />
         <Lessons />
         <Patreon />
         <Talent />
         <Podcast />
-        <Follow />
       </Main>
 
       <Footer />
