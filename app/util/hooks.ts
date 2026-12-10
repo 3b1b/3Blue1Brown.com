@@ -141,7 +141,8 @@ export const useAutoHeight = (
     const reset = () => (element.style.maxHeight = "");
 
     // don't transition on first render
-    if (first.current) {
+    const initial = first.current;
+    if (initial) {
       element.style.transition = "none";
       sleep().then(() => (element.style.transition = ""));
       first.current = false;
@@ -152,6 +153,9 @@ export const useAutoHeight = (
       element.style.maxHeight = element.scrollHeight + "px";
       // reset after transition
       element.addEventListener("transitionend", reset, { once: true });
+    } else if (initial) {
+      // start collapsed, without briefly expanding to full height first
+      element.style.maxHeight = closed + "px";
     } else {
       // set starting height
       element.style.maxHeight = element.scrollHeight + "px";
