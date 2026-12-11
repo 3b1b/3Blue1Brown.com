@@ -189,8 +189,11 @@ export const resamplePoints = (points: Vector[], count: number): Vector[] => {
     // target length along path
     const target = (index / count) * total;
     // find segment that target falls between
-    const segment = segments.find(({ end }) => target <= end);
+    const segmentIndex = segments.findIndex(({ end }) => target <= end);
+    const segment = segments[segmentIndex];
     if (!segment) return new Vector();
+    // make next lookup faster
+    segments.splice(0, segmentIndex);
     const { from, start, to, end } = segment;
     // mix between those points based on where target falls between their lengths
     const mix = (target - start) / (end - start);
