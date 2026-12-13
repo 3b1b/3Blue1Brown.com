@@ -107,8 +107,7 @@ const more = [
 ];
 
 // shared columns so expanded list lines up with featured row
-const grid =
-  "grid grid-cols-[repeat(4,--spacing(28))] justify-center gap-2 max-sm:grid-cols-[repeat(2,--spacing(28))]";
+const grid = "grid w-full max-w-118 grid-cols-4 gap-y-2";
 
 // home page follow section
 export default function Follow() {
@@ -131,7 +130,7 @@ export default function Follow() {
               <Button
                 to={link}
                 color="none"
-                className="flex-col gap-2 [&>svg]:text-4xl [&>svg]:text-theme"
+                className="flex-col gap-2 max-sm:gap-1 max-sm:px-0 max-sm:text-sm [&>svg]:text-4xl [&>svg]:text-theme max-sm:[&>svg]:text-2xl"
                 // tooltip not reachable on touch/screen readers, so include count
                 aria-label={`${label}, ${formatNumber(count)} ${unit}`}
               >
@@ -177,7 +176,7 @@ export default function Follow() {
             className="flex-col gap-1 px-0 [&>svg]:text-2xl"
           >
             {icon}
-            <span className="text-sm whitespace-nowrap trim">{label}</span>
+            <span className="text-center text-sm trim">{label}</span>
           </Button>
         ))}
       </div>
