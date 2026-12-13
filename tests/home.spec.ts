@@ -13,6 +13,7 @@ test("Tab title works", async ({ page }) => {
 
 test("Topic buttons work", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("tab", { name: "Topics" }).click();
   await page.click('a:has-text("geometry")');
   await expect(
     page.locator('a:has-text("why slicing a cone gives an ellipse")'),
