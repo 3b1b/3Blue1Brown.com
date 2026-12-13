@@ -17,10 +17,10 @@ export default function Patreon() {
       </H2>
       <p>
         Viewers never have to pay for these lessons, but they can choose to. We
-        aim for them to bring you value similar to that of a textbook or course,
-        or perhaps just a really nerdy movie, but unlike those, all payment here
-        is opt-in. Supporters get early video access, store discounts, and some
-        have their names at the end of a video.
+        hope they bring you the kind of value you'd get from a textbook, a
+        course, or maybe just a really nerdy movie. The difference is that here,
+        paying is optional. Supporters get early video access, store discounts,
+        and some have their names at the end of a video.
       </p>
 
       <div className="grid w-full grid-cols-2 items-center justify-center justify-items-center gap-x-12 gap-y-8 max-md:grid-cols-1">
