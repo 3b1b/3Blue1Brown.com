@@ -15,7 +15,6 @@ import { useDebounce } from "@reactuses/core";
 import clsx from "clsx";
 import { FuseWorker } from "fuse.js/worker";
 import { useAtom, useAtomValue } from "jotai";
-import { omit } from "lodash-es";
 import { event as analyticsEvent } from "~/components/Analytics";
 import Button from "~/components/Button";
 import Card from "~/components/Card";
@@ -26,7 +25,7 @@ import TextBox from "~/components/TextBox";
 import Tooltip from "~/components/Tooltip";
 import { setAutoplay } from "~/pages/home/Theater";
 import { byDate, getLesson } from "~/pages/lessons/lessons";
-import { topics } from "~/pages/lessons/topics";
+import { getList, topics } from "~/pages/lessons/topics";
 import { atomWithQuery, getAtom, setAtom } from "~/util/atom";
 import { preserveScroll, scrollTo } from "~/util/dom";
 import { mergeSearch } from "~/util/url";
@@ -55,9 +54,6 @@ const tabs = [
     less: "Show Less",
   },
 ] as const;
-
-// topics to show in gallery (others are views in tabs)
-const galleryTopics = omit(topics, ["all", "best-of"]);
 
 // global selected topic
 export const topicAtom = atomWithQuery("topic");
@@ -100,16 +96,12 @@ export function Search({ dialog = false, close = () => {} }) {
     if (dialog) setAtom(topicAtom, "all");
   }, [dialog]);
 
-  // current topic details
+  // selected topic from gallery
   const topic = topicId in topics ? topics[topicId as TopicId] : undefined;
-
-  // is specific topic from gallery selected
-  const galleryTopic = topicId in galleryTopics;
 
   // current tab
   const tab =
-    tabs.find(({ id }) => id === (galleryTopic ? "topics" : topicId)) ??
-    tabs[0];
+    tabs.find(({ id }) => id === (topic ? "topics" : topicId)) ?? tabs[0];
 
   // current lesson
   const lessonId = useAtomValue(lessonAtom);
@@ -118,10 +110,10 @@ export function Search({ dialog = false, close = () => {} }) {
   const lessons = useMemo(
     // make stable reference
     () =>
-      (topic?.lessons ?? byDate)
-        ?.map((id) => getLesson(id)?.frontmatter)
+      (getList(topicId)?.lessons ?? byDate)
+        .map((id) => getLesson(id)?.frontmatter)
         .filter((lesson) => !!lesson),
-    [topic],
+    [topicId],
   );
 
   // other filters
@@ -191,7 +183,7 @@ export function Search({ dialog = false, close = () => {} }) {
   const content = (
     <>
       {/* selected topic */}
-      {galleryTopic && topic && (
+      {topic && (
         <div className="relative isolate flex flex-col items-center py-4">
           <div className="absolute top-0 -z-10 h-full w-screen self-center bg-secondary/10" />
 
@@ -215,7 +207,7 @@ export function Search({ dialog = false, close = () => {} }) {
       {/* topic cards */}
       {topicId === "topics" ? (
         <div id="results" className="grid grid-cols-3 gap-8 max-sm:grid-cols-2">
-          {Object.entries(galleryTopics).map(([id, { title, image }]) => (
+          {Object.entries(topics).map(([id, { title, image }]) => (
             <Card
               key={id}
               to={{ search: mergeSearch(location.search, `topic=${id}`) }}
@@ -333,7 +325,6 @@ export function Search({ dialog = false, close = () => {} }) {
 
           {/* expand/collapse results */}
           {results.length > tab.limit && (
-            // lightweight, like follow section
             <Button
               color="none"
               size="sm"
@@ -365,9 +356,7 @@ export function Search({ dialog = false, close = () => {} }) {
       <TextBox
         icon={<MagnifyingGlassIcon />}
         value={_search}
-        onChange={(value) => {
-          setSearch(value);
-        }}
+        onChange={setSearch}
         className="grow text-lg"
         placeholder="Search lessons..."
         aria-controls="results"
@@ -381,20 +370,10 @@ export function Search({ dialog = false, close = () => {} }) {
           </Button>
         }
       >
-        <CheckBox
-          value={readable}
-          onChange={(value) => {
-            setReadable(value);
-          }}
-        >
+        <CheckBox value={readable} onChange={setReadable}>
           Readable
         </CheckBox>
-        <CheckBox
-          value={interactive}
-          onChange={(value) => {
-            setInteractive(value);
-          }}
-        >
+        <CheckBox value={interactive} onChange={setInteractive}>
           Interactive
         </CheckBox>
       </Tooltip>

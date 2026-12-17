@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { Lesson } from "~/pages/lessons/lessons";
-import type { TopicId } from "~/pages/lessons/topics";
 import { useEffect, useRef, useState } from "react";
 import { href, useLocation, useNavigate } from "react-router";
 import {
@@ -27,7 +26,7 @@ import {
   getPrevious,
   getRandom,
 } from "~/pages/lessons/lessons";
-import { topics } from "~/pages/lessons/topics";
+import { getList } from "~/pages/lessons/topics";
 import { getAtom } from "~/util/atom";
 import { useAutoHeight } from "~/util/hooks";
 import { formatDate } from "~/util/string";
@@ -58,7 +57,7 @@ export default function Theater() {
   const topicId = useAtomValue(topicAtom) || "all";
 
   // current topic details
-  const topic = topicId in topics ? topics[topicId as TopicId] : undefined;
+  const topic = getList(topicId);
 
   // current topic name
   const topicName = topic?.title || "All";
