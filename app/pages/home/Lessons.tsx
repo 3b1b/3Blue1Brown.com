@@ -337,7 +337,7 @@ export function Search({ dialog = false, close = () => {} }) {
             <Button
               color="none"
               size="sm"
-              className="self-center opacity-75 hocus:opacity-100"
+              className="self-center"
               aria-expanded={all}
               aria-controls="results"
               onClick={(event) => {

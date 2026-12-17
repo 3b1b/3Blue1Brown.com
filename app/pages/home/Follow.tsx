@@ -148,7 +148,6 @@ export default function Follow() {
       <Button
         color="none"
         size="sm"
-        className="opacity-75 hocus:opacity-100"
         aria-expanded={expanded}
         aria-controls="follow-more"
         onClick={() => setExpanded(!expanded)}
