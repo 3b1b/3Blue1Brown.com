@@ -34,10 +34,22 @@ import { mergeSearch } from "~/util/url";
 // view tabs, by topic param value
 const tabs = [
   { id: "best-of", title: "Best Of", limit: 3, more: "More", less: "Less" },
-  { id: "all", title: "All", limit: 20, more: "Show All", less: "Show Less" },
   {
     id: "topics",
     title: "Topics",
+    limit: 20,
+    more: "Show All",
+    less: "Show Less",
+  },
+  {
+    id: "all",
+    // icon so users know where search is
+    title: (
+      <>
+        <MagnifyingGlassIcon />
+        All
+      </>
+    ),
     limit: 20,
     more: "Show All",
     less: "Show Less",
@@ -71,10 +83,22 @@ export default function Lessons() {
 
 // lesson search sub section
 export function Search({ dialog = false, close = () => {} }) {
-  const searchBox = useRef<HTMLInputElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  // current search
+  const [_search, setSearch] = useAtom(searchAtom);
+  const search = useDebounce(_search.trim(), 300);
 
   // current topic
-  const topicId = useAtomValue(topicAtom) || "best-of";
+  const topicId = useAtomValue(topicAtom) || (_search ? "all" : "best-of");
+
+  // search and filters only apply under all lessons tab
+  const searchable = topicId === "all";
+
+  // header search popup opens to search bar
+  useEffect(() => {
+    if (dialog) setAtom(topicAtom, "all");
+  }, [dialog]);
 
   // current topic details
   const topic = topicId in topics ? topics[topicId as TopicId] : undefined;
@@ -86,11 +110,6 @@ export function Search({ dialog = false, close = () => {} }) {
   const tab =
     tabs.find(({ id }) => id === (galleryTopic ? "topics" : topicId)) ??
     tabs[0];
-
-  // fallback to all lessons when searching/filtering from curated views
-  const fallbackTopic = () => {
-    if (!topic || topicId === "best-of") setAtom(topicAtom, "all");
-  };
 
   // current lesson
   const lessonId = useAtomValue(lessonAtom);
@@ -104,10 +123,6 @@ export function Search({ dialog = false, close = () => {} }) {
         .filter((lesson) => !!lesson),
     [topic],
   );
-
-  // current search
-  const [_search, setSearch] = useAtom(searchAtom);
-  const search = useDebounce(_search.trim(), 300);
 
   // other filters
   const [interactive, setInteractive] = useState(false);
@@ -131,19 +146,21 @@ export function Search({ dialog = false, close = () => {} }) {
     let latest = true;
 
     (async () => {
+      const query = searchable ? search : "";
+
       // track analytics event
-      analyticsEvent("lesson_search", { search });
+      analyticsEvent("lesson_search", { search: query });
 
       // filter by free text search
-      let results = (await searcher.search(search)).map(
-        (result) => result.item,
-      );
+      let results = (await searcher.search(query)).map((result) => result.item);
       // if stale, ignore result
       if (!latest) return;
 
       // filter by other filters
-      if (readable) results = results.filter((lesson) => lesson.readable);
-      if (interactive) results = results.filter((lesson) => lesson.interactive);
+      if (searchable && readable)
+        results = results.filter((lesson) => lesson.readable);
+      if (searchable && interactive)
+        results = results.filter((lesson) => lesson.interactive);
 
       setResults(results);
     })();
@@ -151,7 +168,7 @@ export function Search({ dialog = false, close = () => {} }) {
     return () => {
       latest = false;
     };
-  }, [searcher, search, readable, interactive]);
+  }, [searcher, searchable, search, readable, interactive]);
 
   // display certain topics in reverse order
   if (topicId === "all") results = results.toReversed();
@@ -167,7 +184,7 @@ export function Search({ dialog = false, close = () => {} }) {
   useEffect(() => {
     // if user just navigated to topic/search, scroll to section
     if ((getAtom(topicAtom) || getAtom(searchAtom)) && !getAtom(lessonAtom))
-      scrollTo(searchBox.current, { behavior: "instant" });
+      scrollTo(tabsRef.current, { behavior: "instant" });
   }, []);
 
   // tab content
@@ -180,14 +197,8 @@ export function Search({ dialog = false, close = () => {} }) {
 
           <div className="grid w-full grid-cols-3 gap-8 max-sm:grid-cols-1">
             <Button
-              to={{
-                search: mergeSearch(location.search, `topic=topics&search=`),
-              }}
+              to={{ search: mergeSearch(location.search, `topic=topics`) }}
               className="self-center max-md:justify-self-center"
-              onClick={() => {
-                // clear search so user doesn't forget they're filtering by search
-                setSearch("");
-              }}
               aria-label="Back to all topics"
             >
               <ArrowLeftIcon />
@@ -202,7 +213,7 @@ export function Search({ dialog = false, close = () => {} }) {
       )}
 
       {/* topic cards */}
-      {topicId === "topics" && !search ? (
+      {topicId === "topics" ? (
         <div id="results" className="grid grid-cols-3 gap-8 max-sm:grid-cols-2">
           {Object.entries(galleryTopics).map(([id, { title, image }]) => (
             <Card
@@ -211,14 +222,12 @@ export function Search({ dialog = false, close = () => {} }) {
               image={image}
               title={title}
               onClick={(event) => {
-                // so user doesn't forget they're filtering by search
-                setSearch("");
                 // if in header search popup
                 if (!event.currentTarget?.closest("section")) return;
                 // don't conflict with selected lesson scroll
                 if (lessonId) return;
-                // scroll up to search box
-                scrollTo(searchBox.current, { behavior: "instant" });
+                // scroll up to tabs
+                scrollTo(tabsRef.current, { behavior: "instant" });
                 // track analytics event
                 analyticsEvent("select_topic", { id });
               }}
@@ -352,14 +361,12 @@ export function Search({ dialog = false, close = () => {} }) {
 
   // search box and filters
   const searchBar = (
-    <div className="flex grow gap-4 self-stretch">
+    <div className="flex gap-4">
       <TextBox
-        ref={searchBox}
         icon={<MagnifyingGlassIcon />}
         value={_search}
         onChange={(value) => {
           setSearch(value);
-          fallbackTopic();
         }}
         className="grow text-lg"
         placeholder="Search lessons..."
@@ -378,7 +385,6 @@ export function Search({ dialog = false, close = () => {} }) {
           value={readable}
           onChange={(value) => {
             setReadable(value);
-            fallbackTopic();
           }}
         >
           Readable
@@ -387,7 +393,6 @@ export function Search({ dialog = false, close = () => {} }) {
           value={interactive}
           onChange={(value) => {
             setInteractive(value);
-            fallbackTopic();
           }}
         >
           Interactive
@@ -398,17 +403,16 @@ export function Search({ dialog = false, close = () => {} }) {
 
   return (
     <Tabs
-      beside={searchBar}
+      ref={tabsRef}
       value={tabs.indexOf(tab)}
       onValueChange={(value: number) => {
         const id = tabs[value]?.id ?? "";
-        // so user doesn't forget they're filtering by search
-        if (id === "topics") setSearch("");
         setAtom(topicAtom, id);
       }}
     >
-      {tabs.map(({ title }) => (
-        <Panel key={title} title={title}>
+      {tabs.map(({ id, title }) => (
+        <Panel key={id} title={title}>
+          {id === "all" && searchBar}
           {content}
         </Panel>
       ))}
