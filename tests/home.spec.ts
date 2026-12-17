@@ -13,6 +13,7 @@ test("Tab title works", async ({ page }) => {
 
 test("Topic buttons work", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("tab", { name: "Topics" }).click();
   await page.click('a:has-text("geometry")');
   await expect(
     page.locator('a:has-text("why slicing a cone gives an ellipse")'),
@@ -35,6 +36,20 @@ test("Search works", async ({ page }) => {
   // fuzzy search
   await page.fill('input[placeholder*="search" i]', "harry ball");
   await expect(page.locator('a:has-text("hairy ball")').first()).toBeVisible();
+});
+
+test("All tab search works", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('input[placeholder*="search" i]')).toHaveCount(0);
+  await page.getByRole("tab", { name: "All" }).click();
+  await page.fill('input[placeholder*="search" i]', "euclid");
+  await expect(
+    page.locator('a:has-text("what was euclid really doing")').first(),
+  ).toBeVisible();
+  // search only applies under all tab
+  await page.getByRole("tab", { name: "Best Of" }).click();
+  await expect(page.locator('input[placeholder*="search" i]')).toHaveCount(0);
+  await expect(page.locator('a:has-text("colliding blocks")')).toBeVisible();
 });
 
 test("Feedback form works", async ({ page }) => {

@@ -15,19 +15,15 @@ export default function Patreon() {
         Patreon
         <hr />
       </H2>
+      <p>
+        Viewers never have to pay for these lessons, but they can choose to. We
+        hope they bring you the kind of value you'd get from a textbook, a
+        course, or maybe just a really nerdy movie. The difference is that here,
+        paying is optional. Supporters get early video access, store discounts,
+        and some have their names at the end of a video.
+      </p>
 
       <div className="grid w-full grid-cols-2 items-center justify-center justify-items-center gap-x-12 gap-y-8 max-md:grid-cols-1">
-        <p>
-          If these lessons bring you value comparable to that of a textbook or a
-          course, it would mean a lot to me and the rest of the team if you
-          considered joining as a supporter.
-        </p>
-        <p>
-          Supporters get early access to new videos and provide essential
-          feedback to refine their final form. Other perks include a meaningful
-          store discount and having your name in a video.
-        </p>
-
         <Image image={support} alt="" className="w-50" />
 
         <div className="flex flex-col gap-4 self-center">
