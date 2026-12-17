@@ -38,6 +38,20 @@ test("Search works", async ({ page }) => {
   await expect(page.locator('a:has-text("hairy ball")').first()).toBeVisible();
 });
 
+test("All tab search works", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('input[placeholder*="search" i]')).toHaveCount(0);
+  await page.getByRole("tab", { name: "All" }).click();
+  await page.fill('input[placeholder*="search" i]', "euclid");
+  await expect(
+    page.locator('a:has-text("what was euclid really doing")').first(),
+  ).toBeVisible();
+  // search only applies under all tab
+  await page.getByRole("tab", { name: "Best Of" }).click();
+  await expect(page.locator('input[placeholder*="search" i]')).toHaveCount(0);
+  await expect(page.locator('a:has-text("colliding blocks")')).toBeVisible();
+});
+
 test("Feedback form works", async ({ page }) => {
   await page.goto("/");
   await page.click('button[aria-label*="feedback" i]');
