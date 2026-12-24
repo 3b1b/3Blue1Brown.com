@@ -110,6 +110,7 @@ bun run check:links                 # Broken links
 - Try not to use Tailwind `!` important modifier, prefer conditional classes or `@layer` specificity
 - Use Tailwind `--spacing()` function inside `calc()` expressions
 - Stay consistent with site's existing design language: gap sizes, color usage, color alphas, font choices, component usage, etc
+- For accessibility, avoid `text-sm` except for _very_ secondary, non-critical text.
 
 ## Organization
 

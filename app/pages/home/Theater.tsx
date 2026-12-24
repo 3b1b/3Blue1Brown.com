@@ -151,6 +151,7 @@ export default function Theater() {
         <div
           id="theater-details"
           ref={detailsRef}
+          inert={!details}
           className={clsx(
             "flex flex-col gap-4 overflow-y-clip rounded-md bg-theme/15 p-4 transition-all",
             details ? "" : "pointer-events-none -mb-12 opacity-0 select-none",

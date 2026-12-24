@@ -27,28 +27,28 @@ import stats from "./stats.json";
 // most prominent ways to follow, with follower counts (non-youtube updated manually)
 const featured = [
   {
-    icon: <YoutubeLogoIcon weight="thin" />,
+    icon: <YoutubeLogoIcon weight="light" />,
     label: "YouTube",
     link: site.socials.channel,
     count: stats.subscribers,
     unit: "subscribers",
   },
   {
-    icon: <EnvelopeSimpleIcon weight="thin" />,
+    icon: <EnvelopeSimpleIcon weight="light" />,
     label: "Email",
     link: site.socials.newsletter,
     count: 100_000,
     unit: "subscribers",
   },
   {
-    icon: <InstagramLogoIcon weight="thin" />,
+    icon: <InstagramLogoIcon weight="light" />,
     label: "Instagram",
     link: site.socials.instagram,
     count: 946_000,
     unit: "followers",
   },
   {
-    icon: <XLogoIcon weight="thin" />,
+    icon: <XLogoIcon weight="light" />,
     label: "X",
     link: site.socials.x,
     count: 463_000,
@@ -59,56 +59,56 @@ const featured = [
 // other ways to follow, shown when expanded
 const more = [
   {
-    icon: <PatreonLogoIcon weight="thin" />,
+    icon: <PatreonLogoIcon />,
     label: "Patreon",
     link: site.socials.patreon,
   },
   {
-    icon: <ButterflyIcon weight="thin" />,
+    icon: <ButterflyIcon />,
     label: "BlueSky",
     link: site.socials.bluesky,
   },
   {
-    icon: <TiktokLogoIcon weight="thin" />,
+    icon: <TiktokLogoIcon />,
     label: "TikTok",
     link: site.socials.tiktok,
   },
   {
-    icon: <RedditLogoIcon weight="thin" />,
+    icon: <RedditLogoIcon />,
     label: "Reddit",
     link: site.socials.reddit,
   },
   {
-    icon: <YoutubeLogoIcon weight="thin" />,
+    icon: <YoutubeLogoIcon />,
     label: "2nd Channel",
     link: site.socials.second_channel,
   },
   {
-    icon: <FacebookLogoIcon weight="thin" />,
+    icon: <FacebookLogoIcon />,
     label: "Facebook",
     link: site.socials.facebook,
   },
   {
-    icon: <SpotifyLogoIcon weight="thin" />,
+    icon: <SpotifyLogoIcon />,
     label: "Spotify",
     link: site.socials.spotify,
   },
   {
-    icon: <GithubLogoIcon weight="thin" />,
+    icon: <GithubLogoIcon />,
     label: "GitHub",
     link: site.socials.github,
   },
   {
-    icon: <TelevisionIcon weight="thin" />,
+    icon: <TelevisionIcon />,
     label: "Bilibili",
     link: site.socials.bilibili,
   },
-  { icon: <RssIcon weight="thin" />, label: "RSS", link: site.socials.rss },
+  { icon: <RssIcon />, label: "RSS", link: site.socials.rss },
 ];
 
 // shared columns so expanded list lines up with featured row
 const grid =
-  "grid grid-cols-[repeat(4,--spacing(28))] justify-center gap-2 max-sm:grid-cols-[repeat(2,--spacing(28))]";
+  "grid grid-cols-[repeat(4,--spacing(28))] justify-center max-sm:grid-cols-[repeat(2,--spacing(28))]";
 
 // home page follow section
 export default function Follow() {
@@ -130,13 +130,11 @@ export default function Follow() {
             trigger={
               <Button
                 to={link}
-                color="none"
-                className="flex-col gap-2 [&>svg]:text-4xl [&>svg]:text-theme"
-                // tooltip not reachable on touch/screen readers, so include count
+                className="flex-col"
                 aria-label={`${label}, ${formatNumber(count)} ${unit}`}
               >
-                {icon}
-                {label}
+                <div className="text-4xl text-theme">{icon}</div>
+                <div className="text-lg">{label}</div>
               </Button>
             }
           >
@@ -146,7 +144,6 @@ export default function Follow() {
       </div>
 
       <Button
-        color="none"
         size="sm"
         aria-expanded={expanded}
         aria-controls="follow-more"
@@ -169,14 +166,9 @@ export default function Follow() {
         )}
       >
         {more.map(({ icon, label, link }) => (
-          <Button
-            key={label}
-            to={link}
-            color="none"
-            className="flex-col gap-1 px-0 [&>svg]:text-2xl"
-          >
-            {icon}
-            <span className="text-sm whitespace-nowrap trim">{label}</span>
+          <Button key={label} to={link} color="none" className="flex-col">
+            <div className="text-2xl">{icon}</div>
+            <div className="text-base whitespace-nowrap">{label}</div>
           </Button>
         ))}
       </div>
